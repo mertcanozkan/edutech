@@ -74,6 +74,78 @@ export function Modal({
   );
 }
 
+/**
+ * Serialisable confirm-then-submit form, usable from Server Components:
+ * pass a Server Action plus hidden fields.
+ */
+export function ConfirmForm({
+  action,
+  fields,
+  trigger,
+  title,
+  description,
+  confirmLabel,
+  confirmVariant = "danger",
+  triggerVariant = "secondary",
+  triggerSize = "sm",
+  triggerClassName,
+  noteLabel,
+}: {
+  action: (formData: FormData) => void | Promise<void>;
+  fields: Record<string, string>;
+  trigger: ReactNode;
+  title: ReactNode;
+  description?: ReactNode;
+  confirmLabel: string;
+  confirmVariant?: "primary" | "danger" | "premium";
+  triggerVariant?: "primary" | "secondary" | "premium" | "danger" | "ghost";
+  triggerSize?: "sm" | "md" | "lg";
+  triggerClassName?: string;
+  /** When set, shows an optional free-text "note" field. */
+  noteLabel?: string;
+}) {
+  const noteId = useId();
+  return (
+    <ConfirmAction
+      trigger={trigger}
+      triggerVariant={triggerVariant}
+      triggerSize={triggerSize}
+      triggerClassName={triggerClassName}
+      title={title}
+      description={description}
+    >
+      {(close) => (
+        <form action={action} className="space-y-4">
+          {Object.entries(fields).map(([k, v]) => (
+            <input key={k} type="hidden" name={k} value={v} />
+          ))}
+          {noteLabel && (
+            <div className="space-y-1.5">
+              <label htmlFor={noteId} className="block text-sm font-semibold text-fg">
+                {noteLabel} <span className="font-normal text-fg-subtle">(optional)</span>
+              </label>
+              <input
+                id={noteId}
+                name="note"
+                maxLength={500}
+                className="h-11 w-full rounded-xl border border-line-strong bg-bg px-3 text-sm text-fg"
+              />
+            </div>
+          )}
+          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <Button variant="secondary" onClick={close}>
+              Cancel
+            </Button>
+            <Button type="submit" variant={confirmVariant}>
+              {confirmLabel}
+            </Button>
+          </div>
+        </form>
+      )}
+    </ConfirmAction>
+  );
+}
+
 /** A trigger button that opens a confirmation modal wrapping a form. */
 export function ConfirmAction({
   trigger,
