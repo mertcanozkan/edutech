@@ -9,6 +9,10 @@ import { headers } from "next/headers";
 const buckets = new Map<string, number[]>();
 
 export function rateLimit(key: string, limit: number, windowMs: number): { ok: boolean; retryAfterMs: number } {
+  // Only for automated end-to-end test runs — never set this in production.
+  if (process.env.DISABLE_RATE_LIMIT === "1" && process.env.NODE_ENV !== "production") {
+    return { ok: true, retryAfterMs: 0 };
+  }
   const now = Date.now();
   const hits = (buckets.get(key) ?? []).filter((t) => now - t < windowMs);
   if (hits.length >= limit) {

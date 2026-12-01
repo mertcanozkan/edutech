@@ -65,7 +65,7 @@ export function CurriculumNav({
                         {inner}
                       </Link>
                     ) : (
-                      <span className={cn(cls, "opacity-70")}>{inner}</span>
+                      <span className={cls}>{inner}</span>
                     )}
                   </li>
                 );

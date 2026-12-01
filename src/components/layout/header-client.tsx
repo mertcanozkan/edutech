@@ -93,7 +93,9 @@ export function HeaderShell({ user, categories, freeCourses }: Props) {
         "sticky top-0 z-50 transition-[background-color,border-color,box-shadow] duration-300",
         overlay
           ? "border-b border-transparent bg-transparent"
-          : "border-b border-line bg-bg/80 shadow-[0_1px_0_rgb(7_11_24/0.02)] backdrop-blur-xl backdrop-saturate-150",
+          : mega.open
+            ? "border-b border-line bg-bg-elevated"
+            : "border-b border-line bg-bg/90 shadow-[0_1px_0_rgb(7_11_24/0.02)] backdrop-blur-xl backdrop-saturate-150",
       )}
     >
       <div className="container-page flex h-18 items-center gap-4">
@@ -210,7 +212,7 @@ function CoursesMegaMenu({
       <div
         id={panelId}
         hidden={!open}
-        className="absolute inset-x-0 top-full border-b border-line bg-bg-elevated/95 shadow-lift backdrop-blur-xl"
+        className="absolute inset-x-0 top-full max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-line bg-bg-elevated shadow-lift"
       >
         <div className="container-page grid gap-8 py-8 lg:grid-cols-[1fr_20rem]">
           <div>

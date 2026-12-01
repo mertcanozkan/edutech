@@ -76,7 +76,7 @@ export default async function CoursesPage({ searchParams }: PageProps<"/courses"
                   aria-current={params.category === c.slug ? "true" : undefined}
                   className={pill(params.category === c.slug)}
                 >
-                  {c.name} <span className="opacity-70">({c.courseCount})</span>
+                  {c.name} <span>({c.courseCount})</span>
                 </Link>
               </li>
             ))}

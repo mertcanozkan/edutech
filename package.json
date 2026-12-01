@@ -16,8 +16,8 @@
     "create-admin": "tsx scripts/create-admin.ts",
     "postinstall": "prisma generate",
     "test": "vitest run",
-    "test:unit": "vitest run tests/unit",
-    "test:integration": "vitest run tests/integration",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
     "test:e2e": "playwright test"
   },
   "dependencies": {

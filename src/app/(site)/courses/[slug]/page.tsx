@@ -173,7 +173,7 @@ export default async function CoursePage({ params, searchParams }: PageProps<"/c
                                 {body}
                               </Link>
                             ) : (
-                              <div className="flex items-center gap-3 px-5 py-3 pl-[4.25rem] opacity-80">{body}</div>
+                              <div className="flex items-center gap-3 px-5 py-3 pl-[4.25rem]">{body}</div>
                             )}
                           </li>
                         );
