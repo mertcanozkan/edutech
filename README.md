@@ -11,6 +11,82 @@ Built with **Next.js 16** (App Router, React 19, TypeScript), **Tailwind CSS v4*
 
 ---
 
+## Quick start: run it on your computer
+
+You need **Node.js 20.9+** (`node -v`) and **one** of these:
+- **Docker Desktop** (Option A), or
+- a local **PostgreSQL** (Option B).
+
+### Option A: Docker (recommended)
+
+```bash
+git clone https://github.com/mertcanozkan/edutech.git
+cd edutech
+git checkout claude/exciting-dirac-vdw94w   # until PR #1 is merged
+npm install
+npm run db:up      # starts PostgreSQL 16 in Docker (Docker Desktop must be running)
+npm run setup      # creates .env, applies migrations, loads demo data
+npm run dev        # then open http://localhost:3000
+```
+
+Stop the database with `npm run db:down`. Your data is kept in a Docker volume. To wipe it and start again, run `docker compose down -v`, then `npm run db:up` and `npm run setup`.
+
+### Option B: a local PostgreSQL install
+
+1. Install PostgreSQL 16:
+   - **Windows:** the [EnterpriseDB installer](https://www.postgresql.org/download/windows/), which includes psql and pgAdmin.
+   - **macOS:** [Postgres.app](https://postgresapp.com/) or `brew install postgresql@16 && brew services start postgresql@16`.
+2. Create the user and databases. Open **psql** as the `postgres` superuser (on Windows, use "SQL Shell (psql)" from the Start menu) and run:
+
+   ```sql
+   CREATE ROLE edutech WITH LOGIN PASSWORD 'edutech' CREATEDB;
+   CREATE DATABASE edutech OWNER edutech;
+   CREATE DATABASE edutech_test OWNER edutech;
+   ```
+
+3. Then, in the project folder:
+
+   ```bash
+   npm install
+   npm run setup
+   npm run dev        # open http://localhost:3000
+   ```
+
+> Use **either** Docker **or** a local PostgreSQL, not both at once, because both want port 5432. If you change the user, password or port, edit `DATABASE_URL` in `.env`.
+
+### Demo accounts
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | `admin@edutech.local` | `ChangeMe-Admin-2026!` |
+| Free student (#400000) | `free@edutech.local` | `Student-Demo-2026!` |
+| Premium student (#400001) | `premium@edutech.local` | `Student-Demo-2026!` |
+
+> Change these passwords (`SEED_*` in `.env`), or don't seed demo users, in any shared environment. For production, create an administrator with `npm run create-admin -- you@example.com "a-long-password"`.
+
+### What to try
+
+1. **Register** using **Start free**. Complete the four steps and see your new **student number** (400002 onwards) on the welcome page.
+2. **Pick a free course** (e.g. *HTML & CSS Foundations*), open a lesson and click **Complete & continue**. Watch your progress grow on the dashboard.
+3. **Try a Premium course**: the lessons are locked, but its free preview still plays.
+4. **Open a second free course**: you'll see the date you can next switch (every 30 days).
+5. **Request Premium** from **Account → Membership**.
+6. Sign in as the **admin** and go to **Premium requests**. Approve the request, then sign back in as the student: every course is now unlocked.
+7. In **/admin**, **build a course**: add a category, a course, modules and lessons (try the Markdown preview), publish it, and find it in the catalogue.
+8. Toggle **dark mode** (the monitor/sun/moon icon), open the **Courses** mega-menu, and narrow the window to try the mobile menu.
+
+### Troubleshooting
+
+| Problem | Fix |
+|---|---|
+| `npm run setup` says it can't connect | Start Docker Desktop and run `npm run db:up`, or start your local PostgreSQL and check the Option B steps |
+| Port 5432 already in use | Another PostgreSQL is running. Stop it, or change the left-hand port in `docker-compose.yml` (e.g. `"5433:5432"`) and in `DATABASE_URL` in `.env` |
+| Port 3000 already in use | `npm run dev -- -p 3001`, then open http://localhost:3001 |
+| Want a clean slate | `docker compose down -v && npm run db:up && npm run setup` |
+| Password-reset emails | Without SMTP settings they're printed in the terminal running `npm run dev`. Copy the link from there |
+
+---
+
 ## Features
 
 ### For students
@@ -43,36 +119,7 @@ Built with **Next.js 16** (App Router, React 19, TypeScript), **Tailwind CSS v4*
 
 ---
 
-## Getting started
-
-### Prerequisites
-- Node.js 20.9+ (22 recommended)
-- PostgreSQL 14+
-
-### Setup
-
-```bash
-npm install                 # also generates the Prisma client
-cp .env.example .env        # then edit DATABASE_URL etc.
-
-# Create the databases (example for a local PostgreSQL)
-createdb edutech
-createdb edutech_test       # only needed for integration tests
-
-npm run db:migrate          # apply migrations (creates the student-number sequence)
-npm run db:seed             # demo catalogue, admin and two demo students
-npm run dev                 # http://localhost:3000
-```
-
-### Demo accounts (from the seed)
-
-| Role | Email | Password |
-|---|---|---|
-| Admin | `admin@edutech.local` | `ChangeMe-Admin-2026!` (set `SEED_ADMIN_PASSWORD`) |
-| Free student (#400000) | `free@edutech.local` | `Student-Demo-2026!` |
-| Premium student (#400001) | `premium@edutech.local` | `Student-Demo-2026!` |
-
-> Change these passwords, or don't seed demo users, in any shared environment. For production, create an administrator with `npm run create-admin -- you@example.com "a-long-password"`.
+## Configuration
 
 ### Environment variables
 
@@ -92,6 +139,8 @@ npm run dev                 # http://localhost:3000
 | Command | Description |
 |---|---|
 | `npm run dev` / `build` / `start` | Develop, build and run |
+| `npm run setup` | First-time setup: `.env`, migrations and demo data (safe to re-run) |
+| `npm run db:up` / `db:down` | Start or stop the Docker PostgreSQL |
 | `npm run lint` / `typecheck` | ESLint and TypeScript checks |
 | `npm run db:migrate` | Create/apply migrations in development |
 | `npm run db:deploy` | Apply migrations in production |
