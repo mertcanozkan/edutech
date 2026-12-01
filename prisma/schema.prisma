@@ -1,0 +1,286 @@
+// EduTech data model.
+// After editing, run `npm run db:migrate` (development) to create a migration
+// and regenerate the client.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ─────────────────────────────────────────────────────────────
+// Identity & authentication
+// ─────────────────────────────────────────────────────────────
+
+enum Role {
+  STUDENT
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(cuid())
+  /// Always stored lower-cased and trimmed.
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(STUDENT)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions            Session[]
+  passwordResetTokens PasswordResetToken[]
+  student             Student?
+
+  membershipChangesMade MembershipChange[] @relation("MembershipChangedBy")
+  premiumRequestsHandled PremiumRequest[]  @relation("PremiumRequestHandledBy")
+}
+
+model Session {
+  /// SHA-256 hash (hex) of the opaque token held in the browser cookie.
+  id        String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  /// SHA-256 hash (hex) of the token e-mailed to the user.
+  id        String    @id
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Students & membership
+// ─────────────────────────────────────────────────────────────
+
+enum MembershipTier {
+  FREE
+  PREMIUM
+}
+
+model Student {
+  id     String @id @default(cuid())
+  userId String @unique
+
+  /// Six-digit student number issued automatically by a PostgreSQL sequence.
+  /// The sequence starts at 400000 and is capped at 999999 by a CHECK
+  /// constraint (see the initial migration).
+  studentNumber Int @unique @default(autoincrement())
+
+  title        String?
+  firstName    String
+  lastName     String
+  dateOfBirth  DateTime @db.Date
+  phone        String
+  addressLine1 String
+  addressLine2 String?
+  city         String
+  county       String?
+  postcode     String
+  country      String   @default("United Kingdom")
+
+  marketingOptIn  Boolean  @default(false)
+  termsAcceptedAt DateTime
+
+  membership       MembershipTier @default(FREE)
+  premiumGrantedAt DateTime?
+  /// Null means premium never expires.
+  premiumExpiresAt DateTime?
+
+  /// The single free course a FREE member currently has access to.
+  freeCourseId         String?
+  freeCourseSelectedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  freeCourse           Course?               @relation("StudentFreeCourse", fields: [freeCourseId], references: [id], onDelete: SetNull)
+  enrolments           Enrolment[]
+  lessonProgress       LessonProgress[]
+  freeCourseSelections FreeCourseSelection[]
+  premiumRequests      PremiumRequest[]
+  membershipChanges    MembershipChange[]
+
+  @@index([lastName, firstName])
+  @@index([membership])
+}
+
+model FreeCourseSelection {
+  id         String    @id @default(cuid())
+  studentId  String
+  courseId   String
+  selectedAt DateTime  @default(now())
+  endedAt    DateTime?
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course  Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, selectedAt])
+}
+
+enum PremiumRequestStatus {
+  PENDING
+  APPROVED
+  DECLINED
+}
+
+model PremiumRequest {
+  id          String               @id @default(cuid())
+  studentId   String
+  message     String?
+  status      PremiumRequestStatus @default(PENDING)
+  createdAt   DateTime             @default(now())
+  handledById String?
+  handledAt   DateTime?
+  adminNote   String?
+
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  handledBy User?   @relation("PremiumRequestHandledBy", fields: [handledById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+}
+
+model MembershipChange {
+  id          String         @id @default(cuid())
+  studentId   String
+  from        MembershipTier
+  to          MembershipTier
+  expiresAt   DateTime?
+  note        String?
+  changedById String?
+  createdAt   DateTime       @default(now())
+
+  student   Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  changedBy User?   @relation("MembershipChangedBy", fields: [changedById], references: [id], onDelete: SetNull)
+
+  @@index([studentId, createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Catalogue
+// ─────────────────────────────────────────────────────────────
+
+enum CourseLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+model Category {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String
+  /// Name of a lucide icon, e.g. "code-2".
+  icon        String   @default("book-open")
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  courses Course[]
+}
+
+model Course {
+  id             String      @id @default(cuid())
+  slug           String      @unique
+  title          String
+  subtitle       String
+  /// Markdown.
+  description    String
+  categoryId     String
+  level          CourseLevel @default(BEGINNER)
+  isFree         Boolean     @default(false)
+  isPublished    Boolean     @default(false)
+  isFeatured     Boolean     @default(false)
+  coverImageUrl  String?
+  instructorName String
+  outcomes       String[]
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  category             Category              @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  modules              Module[]
+  enrolments           Enrolment[]
+  freeCourseStudents   Student[]             @relation("StudentFreeCourse")
+  freeCourseSelections FreeCourseSelection[]
+
+  @@index([categoryId])
+  @@index([isPublished, isFree])
+}
+
+model Module {
+  id        String   @id @default(cuid())
+  courseId  String
+  title     String
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  course  Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons Lesson[]
+
+  @@index([courseId, sortOrder])
+}
+
+model Lesson {
+  id              String   @id @default(cuid())
+  moduleId        String
+  /// Denormalised so lesson slugs can be unique per course.
+  courseId        String
+  slug            String
+  title           String
+  sortOrder       Int      @default(0)
+  durationMinutes Int      @default(5)
+  /// Optional YouTube or Vimeo URL.
+  videoUrl        String?
+  /// Markdown.
+  content         String
+  /// Preview lessons can be viewed by anyone.
+  isPreview       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  module   Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
+  progress LessonProgress[]
+
+  @@unique([courseId, slug])
+  @@index([moduleId, sortOrder])
+}
+
+model Enrolment {
+  id             String   @id @default(cuid())
+  studentId      String
+  courseId       String
+  enrolledAt     DateTime @default(now())
+  lastAccessedAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course  Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, courseId])
+  @@index([studentId, lastAccessedAt])
+}
+
+model LessonProgress {
+  studentId   String
+  lessonId    String
+  completedAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  lesson  Lesson  @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@id([studentId, lessonId])
+}

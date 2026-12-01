@@ -1,0 +1,292 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ────────────────────────────────────────────────────────────
+   Design tokens
+   Palette: "Midnight" ink neutrals, indigo→violet brand, gold for Premium.
+   All text/background pairings used in the UI meet WCAG 2.2 AA (≥ 4.5:1).
+   ──────────────────────────────────────────────────────────── */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink-50: #f7f8fb;
+  --color-ink-100: #edf0f6;
+  --color-ink-200: #dce1ec;
+  --color-ink-300: #b9c0d3;
+  --color-ink-400: #8a93ad;
+  --color-ink-500: #5b6582;
+  --color-ink-600: #3b4563;
+  --color-ink-700: #252e4a;
+  --color-ink-800: #151c33;
+  --color-ink-900: #0b1124;
+  --color-ink-950: #070b18;
+
+  --color-brand-50: #eef0ff;
+  --color-brand-100: #e0e3ff;
+  --color-brand-200: #c6cbff;
+  --color-brand-300: #a3a8fe;
+  --color-brand-400: #8181fb;
+  --color-brand-500: #6764f5;
+  --color-brand-600: #5446e8;
+  --color-brand-700: #4636cd;
+  --color-brand-800: #3a2fa5;
+  --color-brand-900: #332d83;
+  --color-brand-950: #1f1a4d;
+
+  --color-violet-accent: #7c3aed;
+
+  --color-gold-100: #fdf1d3;
+  --color-gold-200: #fbe2a6;
+  --color-gold-300: #fad67a;
+  --color-gold-400: #f5b83d;
+  --color-gold-500: #e79a12;
+  --color-gold-600: #a85f06;
+  --color-gold-700: #7c4508;
+
+  --radius-xl: 0.875rem;
+  --radius-2xl: 1.25rem;
+  --radius-3xl: 1.75rem;
+
+  --shadow-soft: 0 1px 2px rgb(7 11 24 / 0.04), 0 8px 24px -6px rgb(7 11 24 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(7 11 24 / 0.04), 0 24px 48px -12px rgb(7 11 24 / 0.18);
+  --shadow-glow: 0 0 0 1px rgb(129 129 251 / 0.25), 0 20px 60px -15px rgb(103 100 245 / 0.55);
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-slow: float 11s ease-in-out infinite;
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+  @keyframes aurora {
+    0% {
+      transform: translate3d(-4%, -2%, 0) scale(1);
+    }
+    100% {
+      transform: translate3d(4%, 3%, 0) scale(1.08);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* Semantic, theme-aware tokens */
+:root {
+  --bg: var(--color-ink-50);
+  --bg-elevated: #ffffff;
+  --bg-subtle: var(--color-ink-100);
+  --fg: var(--color-ink-900);
+  --fg-muted: var(--color-ink-600);
+  --fg-subtle: var(--color-ink-500);
+  --border: var(--color-ink-200);
+  --border-strong: var(--color-ink-300);
+  --link: var(--color-brand-700);
+  --ring: var(--color-brand-600);
+  color-scheme: light;
+}
+
+.dark {
+  --bg: var(--color-ink-950);
+  --bg-elevated: var(--color-ink-900);
+  --bg-subtle: var(--color-ink-800);
+  --fg: var(--color-ink-50);
+  --fg-muted: var(--color-ink-300);
+  --fg-subtle: var(--color-ink-400);
+  --border: color-mix(in oklab, var(--color-ink-700) 80%, transparent);
+  --border-strong: var(--color-ink-600);
+  --link: var(--color-brand-300);
+  --ring: var(--color-brand-400);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-line: var(--border);
+  --color-line-strong: var(--border-strong);
+  --color-link: var(--link);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5.5rem;
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-brand-200);
+    color: var(--color-ink-950);
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  [hidden] {
+    display: none !important;
+  }
+}
+
+@layer components {
+  .container-page {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-page {
+      padding-inline: 1.5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .text-gradient {
+    background: linear-gradient(100deg, var(--color-brand-300) 0%, #c4b5fd 45%, var(--color-gold-300) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .text-gradient-brand {
+    background: linear-gradient(100deg, var(--color-brand-600), var(--color-violet-accent));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .dark .text-gradient-brand {
+    background: linear-gradient(100deg, var(--color-brand-300), #c4b5fd);
+    -webkit-background-clip: text;
+    background-clip: text;
+  }
+
+  .bg-brand-gradient {
+    background-image: linear-gradient(135deg, var(--color-brand-600) 0%, var(--color-violet-accent) 100%);
+  }
+  .bg-gold-gradient {
+    background-image: linear-gradient(135deg, var(--color-gold-300) 0%, var(--color-gold-400) 55%, var(--color-gold-500) 100%);
+  }
+
+  /* Hero / dark sections: layered mesh gradient on midnight ink */
+  .bg-midnight {
+    background-color: var(--color-ink-950);
+    background-image:
+      radial-gradient(60rem 40rem at 85% -10%, rgb(124 58 237 / 0.35), transparent 60%),
+      radial-gradient(50rem 36rem at 0% 10%, rgb(84 70 232 / 0.38), transparent 60%),
+      radial-gradient(40rem 30rem at 50% 110%, rgb(245 184 61 / 0.12), transparent 60%);
+  }
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 30%, #000 40%, transparent 100%);
+  }
+  .bg-dots {
+    background-image: radial-gradient(rgb(91 101 130 / 0.22) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .glass {
+    background: rgb(255 255 255 / 0.06);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+  }
+
+  .glass-strong {
+    background: rgb(11 17 36 / 0.86);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+
+  .card-surface {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .link {
+    color: var(--link);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 1rem;
+    top: -100px;
+    z-index: 100;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--color-ink-950);
+    color: #fff;
+    font-weight: 600;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+}
+
+/* Respect users who prefer less motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
