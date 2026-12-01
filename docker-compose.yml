@@ -1,0 +1,25 @@
+# Local PostgreSQL for development: `npm run db:up` / `npm run db:down`.
+# Credentials match .env.example, so no configuration is needed.
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: edutech-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: edutech
+      POSTGRES_PASSWORD: edutech
+      POSTGRES_DB: edutech
+    ports:
+      - "5432:5432"
+    volumes:
+      - edutech-pgdata:/var/lib/postgresql/data
+      # Runs once, on first start: creates the integration-test database.
+      - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U edutech -d edutech"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  edutech-pgdata:
